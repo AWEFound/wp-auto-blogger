@@ -131,7 +131,7 @@ class WPAB_Admin {
         return '<span class="wpab-badge ' . $cls . '">' . (int) $score . '/100</span>';
     }
 
-    // -- Dashboard ---------------------------------------------------------
+    // -- Dashboard (Site Kit-style, v2.2.0) --------------------------------
     public static function render_dashboard() {
         if (!current_user_can('publish_posts')) {
             wp_die(esc_html__('You do not have permission to use Auto-Blogger.'));
@@ -144,66 +144,102 @@ class WPAB_Admin {
         if (!is_array($log)) {
             $log = array();
         }
+        $avg = 0; $scored = 0;
+        foreach ($recent as $rp) { if (null !== $rp['score']) { $avg += (int) $rp['score']; $scored++; } }
+        $avg = $scored ? (int) round($avg / $scored) : null;
+        $connected = 0; foreach ($statuses as $c) { if ($c['configured'] && $c['test']['ok']) { $connected++; } }
         ?>
-        <div class="wrap wpab-wrap">
-            <h1>📊 Auto-Blogger Dashboard</h1>
-            <p class="description">Everything the plugin needs — connections, content, SEO and indexing — in one place.</p>
-            <p>
-                <a class="button button-primary" href="<?php echo esc_url(admin_url('admin.php?page=wp-auto-blogger-create')); ?>">✍️ Create Post</a>
-                <a class="button" href="<?php echo esc_url(admin_url('admin.php?page=wp-auto-blogger-connections')); ?>">🔌 Connections</a>
-                <a class="button" href="<?php echo esc_url(admin_url('admin.php?page=wp-auto-blogger-analytics')); ?>">📈 Analytics</a>
-            </p>
+        <div class="wrap wpab-sk">
+            <div class="wpab-sk-head">
+                <div>
+                    <h1>Auto-Blogger</h1>
+                    <p class="wpab-sk-sub">Your content engine at a glance — connections, content, SEO and indexing.</p>
+                </div>
+                <a class="button button-primary wpab-sk-cta" href="<?php echo esc_url(admin_url('admin.php?page=wp-auto-blogger-create')); ?>">✍️ Create Post</a>
+            </div>
+
+            <div class="wpab-sk-tabs" role="tablist">
+                <button type="button" class="wpab-sk-tab is-active" data-tab="overview">▦ Key metrics</button>
+                <button type="button" class="wpab-sk-tab" data-tab="content">📝 Content</button>
+                <button type="button" class="wpab-sk-tab" data-tab="indexing">🔍 Indexing</button>
+                <button type="button" class="wpab-sk-tab" data-tab="connections">🔌 Connections</button>
+            </div>
+
             <?php
             $update = WPAB_Updater::latest_release();
             if (!is_wp_error($update) && WPAB_Updater::is_update_available($update)) : ?>
-                <div class="notice notice-warning"><p><strong>🔄 Update available: v<?php echo esc_html($update['version']); ?></strong> (you have v<?php echo esc_html(WPAB_VERSION); ?>).
-                Go to <a href="<?php echo esc_url(admin_url('plugins.php')); ?>">Plugins</a> and click <strong>Update Now</strong>, or <a href="<?php echo esc_url($update['url']); ?>" target="_blank" rel="noopener">see the release notes</a>.</p></div>
+                <div class="wpab-sk-banner wpab-sk-banner-amber"><div><strong>🔄 Update available: v<?php echo esc_html($update['version']); ?></strong> — you have v<?php echo esc_html(WPAB_VERSION); ?>.</div><a class="button" href="<?php echo esc_url(admin_url('plugins.php')); ?>">Update Now</a></div>
             <?php endif; ?>
 
-            <div class="wpab-cards">
-                <div class="wpab-card"><div class="wpab-card-num"><?php echo (int) $counts['publish']; ?></div><div>Published</div></div>
-                <div class="wpab-card"><div class="wpab-card-num"><?php echo (int) $counts['future']; ?></div><div>Scheduled</div></div>
-                <div class="wpab-card"><div class="wpab-card-num"><?php echo (int) $counts['draft']; ?></div><div>Drafts</div></div>
-                <div class="wpab-card"><div class="wpab-card-num"><?php echo null === $summary['rate'] ? '—' : $summary['rate'] . '%'; ?></div><div>Indexing success (<?php echo (int) $summary['ok']; ?>/<?php echo (int) $summary['pings']; ?> pings)</div></div>
+            <div class="wpab-sk-hero">
+                <div>
+                    <h2>Boost your site's visibility by publishing consistently</h2>
+                    <p>Connect your AI and indexing services, then turn rough notes into search-ready posts — optimised, scheduled and indexed from one place.</p>
+                    <a class="button button-primary" href="<?php echo esc_url(admin_url('admin.php?page=wp-auto-blogger-connections')); ?>">Connect more services</a>
+                    <a class="button wpab-sk-ghost" href="<?php echo esc_url(admin_url('admin.php?page=wp-auto-blogger-analytics')); ?>">View analytics</a>
+                </div>
+                <div class="wpab-sk-hero-stat"><span class="wpab-sk-hero-num"><?php echo (int) $connected; ?>/<?php echo count($statuses); ?></span><span>services connected</span></div>
             </div>
 
-            <h2>🔌 API Connections</h2>
-            <p class="description">Every API the plugin needs to work. Connect and test them here — nothing else is required.</p>
-            <table class="widefat striped"><thead><tr><th>Connection</th><th>Configured</th><th>Status</th><th>Last test</th><th></th></tr></thead><tbody>
-            <?php foreach ($statuses as $key => $c) : ?>
-                <tr>
-                    <td><strong><?php echo esc_html($c['label']); ?></strong><?php echo $c['model'] ? '<br><span class="description">' . esc_html($c['model']) . '</span>' : ''; ?></td>
-                    <td><?php echo $c['configured'] ? '✅ Yes' : '⚠️ No'; ?></td>
-                    <td class="wpab-test-result" data-provider="<?php echo esc_attr($key); ?>"><?php echo self::badge($c['test']['ok']); ?><br><span class="description"><?php echo esc_html($c['test']['detail']); ?></span></td>
-                    <td><?php echo esc_html($c['test']['at'] ?: '—'); ?></td>
-                    <td><button class="button wpab-test-btn" data-provider="<?php echo esc_attr($key); ?>">Test</button></td>
-                </tr>
-            <?php endforeach; ?>
-            </tbody></table>
-            <p><a class="button" href="<?php echo esc_url(admin_url('admin.php?page=wp-auto-blogger-connections')); ?>">Manage all connections →</a></p>
+            <section class="wpab-sk-panel" data-panel="overview">
+                <h2 class="wpab-sk-section-title">Key metrics</h2>
+                <p class="wpab-sk-section-sub">Track progress towards your publishing goals.</p>
+                <div class="wpab-sk-metrics">
+                    <div class="wpab-sk-metric"><span class="wpab-sk-metric-label">📝 Published posts</span><span class="wpab-sk-metric-num"><?php echo (int) $counts['publish']; ?></span><span class="wpab-sk-metric-sub">Created by Auto-Blogger</span></div>
+                    <div class="wpab-sk-metric"><span class="wpab-sk-metric-label">🗓️ Scheduled posts</span><span class="wpab-sk-metric-num"><?php echo (int) $counts['future']; ?></span><span class="wpab-sk-metric-sub">Going live automatically</span></div>
+                    <div class="wpab-sk-metric"><span class="wpab-sk-metric-label">📄 Drafts</span><span class="wpab-sk-metric-num"><?php echo (int) $counts['draft']; ?></span><span class="wpab-sk-metric-sub">Waiting to be published</span></div>
+                    <div class="wpab-sk-metric"><span class="wpab-sk-metric-label">🎯 Average SEO score</span><span class="wpab-sk-metric-num"><?php echo null === $avg ? '—' : $avg . '/100'; ?></span><span class="wpab-sk-metric-sub"><?php echo null === $avg ? 'No scored posts yet' : 'Across recent posts'; ?></span></div>
+                    <div class="wpab-sk-metric"><span class="wpab-sk-metric-label">🔍 Indexing success</span><span class="wpab-sk-metric-num"><?php echo null === $summary['rate'] ? '—' : $summary['rate'] . '%'; ?></span><span class="wpab-sk-metric-sub"><?php echo (int) $summary['ok']; ?> of <?php echo (int) $summary['pings']; ?> pings succeeded</span></div>
+                    <div class="wpab-sk-metric"><span class="wpab-sk-metric-label">🔌 Services connected</span><span class="wpab-sk-metric-num"><?php echo (int) $connected; ?>/<?php echo count($statuses); ?></span><span class="wpab-sk-metric-sub">AI, indexing &amp; updates</span></div>
+                </div>
+            </section>
 
-            <h2>📝 Recent posts</h2>
-            <?php if (!$recent) : ?><p>No posts created by Auto-Blogger yet. <a href="<?php echo esc_url(admin_url('admin.php?page=wp-auto-blogger-create')); ?>">Create your first one →</a></p>
-            <?php else : ?>
-            <table class="widefat striped"><thead><tr><th>Post</th><th>Status</th><th>SEO score</th><th>Indexing</th><th>Date</th></tr></thead><tbody>
-            <?php foreach ($recent as $p) : ?>
-                <tr><td><a href="<?php echo esc_url($p['link']); ?>" target="_blank" rel="noopener"><?php echo esc_html($p['title']); ?></a><br><span class="description"><a href="<?php echo esc_url(get_edit_post_link($p['id'])); ?>">Edit</a></span></td>
-                <td><?php echo esc_html($p['status']); ?></td><td><?php echo self::score_badge($p['score']); ?> <?php echo $p['issues'] ? '(' . (int) $p['issues'] . ' issues)' : ''; ?></td>
-                <td><?php echo esc_html($p['index_status']); ?></td><td><?php echo esc_html($p['date']); ?></td></tr>
-            <?php endforeach; ?>
-            </tbody></table>
-            <?php endif; ?>
+            <div class="wpab-sk-grid">
+                <section class="wpab-sk-panel wpab-sk-card" data-panel="content">
+                    <h2 class="wpab-sk-section-title">Recent posts</h2>
+                    <?php if (!$recent) : ?>
+                        <p class="wpab-sk-empty">No data to show</p>
+                        <p class="wpab-sk-section-sub">No posts created by Auto-Blogger yet.</p>
+                        <a class="button button-primary" href="<?php echo esc_url(admin_url('admin.php?page=wp-auto-blogger-create')); ?>">Create your first post</a>
+                    <?php else : ?>
+                    <table class="wpab-sk-table"><thead><tr><th>Post</th><th>Status</th><th>SEO score</th><th>Indexing</th><th>Date</th></tr></thead><tbody>
+                    <?php foreach ($recent as $pp) : ?>
+                        <tr><td><a href="<?php echo esc_url($pp['link']); ?>" target="_blank" rel="noopener"><?php echo esc_html($pp['title']); ?></a><br><a href="<?php echo esc_url(get_edit_post_link($pp['id'])); ?>">Edit</a></td>
+                        <td><?php echo esc_html($pp['status']); ?></td><td><?php echo self::score_badge($pp['score']); ?> <?php echo $pp['issues'] ? '(' . (int) $pp['issues'] . ' issues)' : ''; ?></td>
+                        <td><?php echo esc_html($pp['index_status']); ?></td><td><?php echo esc_html($pp['date']); ?></td></tr>
+                    <?php endforeach; ?>
+                    </tbody></table>
+                    <?php endif; ?>
+                </section>
 
-            <h2>🔍 Indexing log</h2>
-            <?php if (!$log) : ?><p>No indexing attempts yet. Live posts are pinged to Google + IndexNow automatically; scheduled posts are pinged when they go live.</p>
-            <?php else : ?>
-            <table class="widefat striped"><thead><tr><th>When</th><th>URL</th><th>Result</th></tr></thead><tbody>
-            <?php foreach (array_slice($log, 0, 10) as $e) : ?>
-                <tr><td><?php echo esc_html($e['at']); ?></td><td><a href="<?php echo esc_url($e['url']); ?>" target="_blank" rel="noopener"><?php echo esc_html($e['url']); ?></a></td>
-                <td><?php foreach ((array) ($e['results'] ?? array()) as $r) { echo ($r['ok'] ? '✅ ' : '⚠️ ') . esc_html($r['provider']) . '<br>'; } ?></td></tr>
-            <?php endforeach; ?>
-            </tbody></table>
-            <?php endif; ?>
+                <section class="wpab-sk-panel wpab-sk-card" data-panel="connections">
+                    <h2 class="wpab-sk-section-title">Connections</h2>
+                    <?php foreach ($statuses as $key => $c) : ?>
+                        <div class="wpab-sk-conn">
+                            <span class="wpab-sk-conn-dot <?php echo ($c['configured'] && $c['test']['ok']) ? 'is-ok' : 'is-off'; ?>"></span>
+                            <div class="wpab-sk-conn-body"><strong><?php echo esc_html($c['label']); ?></strong><span class="wpab-sk-section-sub"><?php echo esc_html($c['test']['detail']); ?></span></div>
+                            <?php echo self::badge($c['test']['ok']); ?>
+                            <button class="button wpab-test-btn" data-provider="<?php echo esc_attr($key); ?>">Test</button>
+                        </div>
+                    <?php endforeach; ?>
+                    <p><a class="button" href="<?php echo esc_url(admin_url('admin.php?page=wp-auto-blogger-connections')); ?>">Manage all connections →</a></p>
+                </section>
+            </div>
+
+            <section class="wpab-sk-panel wpab-sk-card" data-panel="indexing">
+                <h2 class="wpab-sk-section-title">Indexing log</h2>
+                <?php if (!$log) : ?>
+                    <p class="wpab-sk-empty">No data to show</p>
+                    <p class="wpab-sk-section-sub">Live posts are pinged to Google + IndexNow automatically; scheduled posts are pinged when they go live.</p>
+                <?php else : ?>
+                <table class="wpab-sk-table"><thead><tr><th>When</th><th>URL</th><th>Result</th></tr></thead><tbody>
+                <?php foreach (array_slice($log, 0, 10) as $e) : ?>
+                    <tr><td><?php echo esc_html($e['at']); ?></td><td><a href="<?php echo esc_url($e['url']); ?>" target="_blank" rel="noopener"><?php echo esc_html($e['url']); ?></a></td>
+                    <td><?php foreach ((array) ($e['results'] ?? array()) as $r) { echo ($r['ok'] ? '✅ ' : '⚠️ ') . esc_html($r['provider']) . '<br>'; } ?></td></tr>
+                <?php endforeach; ?>
+                </tbody></table>
+                <?php endif; ?>
+            </section>
         </div>
         <?php
     }
@@ -390,10 +426,12 @@ class WPAB_Admin {
                     </td></tr>
                     <tr><th>Anthropic API key</th><td><input type="password" name="wpab_settings[anthropic_key]" value="<?php echo esc_attr($s['anthropic_key']); ?>" class="regular-text" autocomplete="off">
                         <button type="button" class="button wpab-test-btn" data-provider="anthropic">Test Anthropic</button>
+                        <a class="button" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Get Anthropic key ↗</a>
                         <span class="wpab-test-result description" data-provider="anthropic"><?php echo esc_html($statuses['anthropic']['test']['detail']); ?></span></td></tr>
                     <tr><th>Anthropic model</th><td><input type="text" name="wpab_settings[anthropic_model]" value="<?php echo esc_attr($s['anthropic_model']); ?>" class="regular-text"></td></tr>
                     <tr><th>OpenAI API key</th><td><input type="password" name="wpab_settings[openai_key]" value="<?php echo esc_attr($s['openai_key']); ?>" class="regular-text" autocomplete="off">
                         <button type="button" class="button wpab-test-btn" data-provider="openai">Test OpenAI</button>
+                        <a class="button" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">Get OpenAI key ↗</a>
                         <span class="wpab-test-result description" data-provider="openai"><?php echo esc_html($statuses['openai']['test']['detail']); ?></span></td></tr>
                     <tr><th>OpenAI model</th><td><input type="text" name="wpab_settings[openai_model]" value="<?php echo esc_attr($s['openai_model']); ?>" class="regular-text"></td></tr>
                 </table>
@@ -401,10 +439,14 @@ class WPAB_Admin {
                 <table class="form-table">
                     <tr><th>IndexNow key</th><td><input type="text" name="wpab_settings[indexnow_key]" value="<?php echo esc_attr($s['indexnow_key']); ?>" class="regular-text">
                         <button type="button" class="button wpab-test-btn" data-provider="indexnow">Test IndexNow</button>
+                        <a class="button" href="https://www.bing.com/indexnow/getstarted" target="_blank" rel="noopener">IndexNow guide ↗</a>
+                        <button type="button" class="button" id="wpab-generate-indexnow-btn">Generate key</button>
                         <span class="wpab-test-result description" data-provider="indexnow"><?php echo esc_html($statuses['indexnow']['test']['detail']); ?></span>
-                        <p class="description">Also create a file named <code>{KEY}.txt</code> containing just the key at your site root.</p></td></tr>
+                        <p class="description">IndexNow has no key portal — the key is one you invent. Click <strong>Generate key</strong> to create one, save it here, then also create a file named <code>{KEY}.txt</code> containing just the key at your site root.</p></td></tr>
                     <tr><th>Google service-account JSON</th><td><textarea name="wpab_settings[google_sa_json]" rows="6" class="large-text" placeholder='Paste the service-account JSON here, or a server path to service_account.json'><?php echo esc_textarea($s['google_sa_json']); ?></textarea>
                         <button type="button" class="button wpab-test-btn" data-provider="google">Test Google</button>
+                        <a class="button" href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud Console ↗</a>
+                        <a class="button" href="https://console.cloud.google.com/apis/library/indexing.googleapis.com" target="_blank" rel="noopener">Enable Indexing API ↗</a>
                         <span class="wpab-test-result description" data-provider="google"><?php echo esc_html($statuses['google']['test']['detail']); ?></span>
                         <p class="description">Needs the Indexing API enabled in Google Cloud, and the service account added as an Owner in Search Console. This is the Search Console connection for indexing.</p></td></tr>
                     <tr><th>Yoast SEO</th><td><?php echo self::badge($statuses['yoast']['test']['ok']); ?> <?php echo esc_html($statuses['yoast']['test']['detail']); ?>
@@ -415,7 +457,8 @@ class WPAB_Admin {
                 <table class="form-table">
                     <tr><th>GitHub repo</th><td><input type="text" name="wpab_settings[update_repo]" value="<?php echo esc_attr($s['update_repo']); ?>" class="regular-text" placeholder="owner/repo — e.g. AWEFound/wp-auto-blogger"></td></tr>
                     <tr><th>GitHub token (optional)</th><td><input type="password" name="wpab_settings[update_token]" value="<?php echo esc_attr($s['update_token']); ?>" class="regular-text" autocomplete="off">
-                        <p class="description">Only needed if the repo is private.</p></td></tr>
+                        <p class="description">Only needed if the repo is private.</p>
+                        <a class="button" href="https://github.com/settings/tokens" target="_blank" rel="noopener">Create GitHub token ↗</a></td></tr>
                     <tr><th>Check now</th><td><button type="button" class="button" id="wpab-check-updates-btn">Check for updates now</button> <span id="wpab-check-updates-result" class="description"></span>
                         <p class="description">Current version: <?php echo esc_html(WPAB_VERSION); ?>. After saving the repo above, click this — WordPress will then show "Update Now" when a newer release exists.</p></td></tr>
                 </table>

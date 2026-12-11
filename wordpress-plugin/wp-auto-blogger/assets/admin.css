@@ -22,3 +22,53 @@
 .wpab-bar-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
 .wpab-bar-label { width: 80px; font-family: monospace; }
 .wpab-bar { display: inline-block; height: 16px; background: #2563eb; border-radius: 3px; }
+
+/* Site Kit-style dashboard (v2.2.0) — soft cards on a light page, responsive. */
+.wpab-sk { max-width: 1200px; background: #f0f4f9; margin: 0 -20px; padding: 24px 28px 32px; min-height: 100vh; }
+.wpab-sk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.wpab-sk-head h1 { font-size: 1.6rem; margin: 0; }
+.wpab-sk-sub { color: #5f6368; margin: 4px 0 0; }
+.wpab-sk-cta { margin-top: 6px; }
+.wpab-sk-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 20px; }
+.wpab-sk-tab { border: 1px solid #dadce0; background: #fff; border-radius: 999px; padding: 8px 16px; font-size: 14px; cursor: pointer; }
+.wpab-sk-tab.is-active { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+.wpab-sk-banner { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; background: #fef7e0; border: 1px solid #f9ab00; border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; }
+.wpab-sk-hero { display: flex; justify-content: space-between; gap: 24px; align-items: center; background: linear-gradient(120deg, #e6f4ea, #d3e3fd); border-radius: 16px; padding: 28px 32px; margin-bottom: 24px; }
+.wpab-sk-hero h2 { font-size: 1.35rem; margin: 0 0 8px; }
+.wpab-sk-hero p { color: #3c4043; margin: 0 0 16px; max-width: 560px; }
+.wpab-sk-hero .button { margin-right: 8px; }
+.wpab-sk-ghost { background: #fff !important; }
+.wpab-sk-hero-stat { text-align: center; flex-shrink: 0; }
+.wpab-sk-hero-num { display: block; font-size: 2.4rem; font-weight: 700; color: #188038; }
+.wpab-sk-section-title { font-size: 1.15rem; margin: 0 0 4px; }
+.wpab-sk-section-sub { color: #5f6368; margin: 0 0 16px; }
+.wpab-sk-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+.wpab-sk-metric { background: #fff; border: 1px solid #e0e0e0; border-radius: 16px; padding: 20px 22px; box-shadow: 0 1px 3px rgba(60,64,67,.12); display: flex; flex-direction: column; gap: 6px; }
+.wpab-sk-metric-label { color: #5f6368; font-size: 14px; }
+.wpab-sk-metric-num { font-size: 2rem; font-weight: 700; line-height: 1.1; }
+.wpab-sk-metric-sub { color: #5f6368; font-size: 13px; }
+.wpab-sk-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; margin-bottom: 16px; align-items: start; }
+.wpab-sk-card { background: #fff; border: 1px solid #e0e0e0; border-radius: 16px; padding: 20px 22px; box-shadow: 0 1px 3px rgba(60,64,67,.12); margin-bottom: 16px; }
+.wpab-sk-empty { font-size: 1.05rem; font-weight: 600; margin: 12px 0 4px; }
+.wpab-sk-table { width: 100%; border-collapse: collapse; }
+.wpab-sk-table th, .wpab-sk-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e8eaed; vertical-align: top; font-size: 14px; }
+.wpab-sk-table th { color: #5f6368; font-weight: 600; }
+.wpab-sk-conn { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #e8eaed; }
+.wpab-sk-conn:last-of-type { border-bottom: 0; }
+.wpab-sk-conn-dot { width: 10px; height: 10px; border-radius: 50%; background: #dadce0; flex-shrink: 0; }
+.wpab-sk-conn-dot.is-ok { background: #188038; }
+.wpab-sk-conn-body { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.wpab-sk-conn-body .wpab-sk-section-sub { margin: 0; font-size: 13px; }
+.wpab-sk-panel.is-hidden { display: none; }
+@media (max-width: 900px) {
+  .wpab-sk { margin: 0 -10px; padding: 16px; }
+  .wpab-sk-metrics { grid-template-columns: repeat(2, 1fr); }
+  .wpab-sk-grid { grid-template-columns: 1fr; }
+  .wpab-sk-hero { flex-direction: column; align-items: flex-start; padding: 20px; }
+}
+@media (max-width: 560px) {
+  .wpab-sk-metrics { grid-template-columns: 1fr; }
+  .wpab-sk-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .wpab-sk-tab { white-space: nowrap; }
+  .wpab-sk-table th:nth-child(5), .wpab-sk-table td:nth-child(5) { display: none; }
+}

@@ -14,7 +14,7 @@ class WP_Error {
     public function get_error_message() { return $this->m; }
 }
 function is_wp_error($t) { return $t instanceof WP_Error; }
-function wpab_get_settings() { return array('update_repo' => 'AWEFound/wp-auto-blogger', 'update_token' => ''); }
+function wpab_get_settings() { return array('update_repo' => $GLOBALS['test_repo'] ?? 'AWEFound/wp-auto-blogger', 'update_token' => ''); }
 $GLOBALS['transients'] = array();
 function get_transient($k) { return $GLOBALS['transients'][$k] ?? false; }
 function set_transient($k, $v, $t) { $GLOBALS['transients'][$k] = $v; return true; }
@@ -45,6 +45,12 @@ function check($name, $cond, $detail = '') {
     echo ($cond ? "PASS  " : "FAIL  ") . $name . ($detail ? " ($detail)" : "") . "\n";
     if (!$cond) { exit(1); }
 }
+
+$GLOBALS['test_repo'] = 'https://github.com/AWEFound/wp-auto-blogger.git';
+check('updater accepts full GitHub URL', WPAB_Updater::repo() === 'AWEFound/wp-auto-blogger', WPAB_Updater::repo());
+$GLOBALS['test_repo'] = 'AWEFound/wp-auto-blogger/';
+check('updater trims trailing slash', WPAB_Updater::repo() === 'AWEFound/wp-auto-blogger');
+unset($GLOBALS['test_repo']);
 
 $rel = WPAB_Updater::latest_release(true);
 check('updater parses release version', !is_wp_error($rel) && $rel['version'] === '2.2.0', is_wp_error($rel) ? $rel->get_error_message() : $rel['version']);

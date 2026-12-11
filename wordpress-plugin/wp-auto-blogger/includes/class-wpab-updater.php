@@ -40,7 +40,12 @@ class WPAB_Updater {
 
     public static function repo() {
         $s = wpab_get_settings();
-        return trim((string) ($s['update_repo'] ?? ''));
+        $repo = trim((string) ($s['update_repo'] ?? ''));
+        // Accept a pasted full URL as well as owner/repo.
+        $repo = preg_replace('#^https?://github\.com/#i', '', $repo);
+        $repo = rtrim($repo, '/');
+        $repo = preg_replace('#\.git$#i', '', $repo);
+        return $repo;
     }
 
     /** Fetch the latest GitHub release. Cached 12h; $force bypasses cache. */

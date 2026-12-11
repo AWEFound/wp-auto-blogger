@@ -4,7 +4,7 @@ Tags: seo, ai, blogging, yoast, indexing, scheduler
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 8.0
-Stable tag: 2.1.0
+Stable tag: 2.2.0
 License: GPLv2 or later
 
 Paste rough notes, optimise them with Claude / GPT-4o for SEO and AI search, then publish, schedule or save as a draft — with Yoast meta and automatic indexing.
@@ -42,6 +42,13 @@ Yes. A scheduled post is saved with status `future`. Indexing is skipped until W
 In the `wpab_settings` WordPress option, editable only by administrators. They are never displayed in full after saving (password fields) and are never sent anywhere except to the AI provider you selected.
 
 == Changelog ==
+
+= 2.2.0 =
+* Dashboard redesigned in Google Site Kit style: light page, rounded white cards, Key metrics / Content / Indexing / Connections tabs, hero banner, six key-metric cards (published, scheduled, drafts, average SEO score, indexing success, services connected), responsive down to mobile. No invented data — every number is a real plugin count.
+* Updater now accepts a pasted full GitHub URL (https://github.com/owner/repo.git) as well as owner/repo in the Updates repo field.
+
+= 2.1.1 =
+* Connections page: "Get key" buttons next to every API field — Anthropic Console, OpenAI Platform, Google Cloud Console / Indexing API, GitHub token page — plus an IndexNow guide link and a Generate key button (IndexNow has no key portal, the key is one you invent).
 
 = 2.1.0 =
 * Self-hosted updates: the plugin now checks your GitHub releases and shows "Update Now" on the Plugins page, like a wordpress.org plugin. Set the repo under Auto-Blogger → Connections → Updates, tag a release (v2.1.0, …) and the included GitHub workflow builds and attaches wp-auto-blogger.zip automatically. Dashboard shows an update banner and Connections has a "Check for updates now" button.

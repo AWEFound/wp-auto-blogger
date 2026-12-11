@@ -179,4 +179,25 @@ jQuery(function ($) {
       })
       .fail(function () { $r.text('❌ Check request failed.'); });
   });
+
+  // -- IndexNow: generate a random 32-char hex key ------------------------
+  $('#wpab-generate-indexnow-btn').on('click', function () {
+    var bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    var key = Array.prototype.map.call(bytes, function (b) {
+      return ('0' + b.toString(16)).slice(-2);
+    }).join('');
+    $('input[name="wpab_settings[indexnow_key]"]').val(key);
+  });
+
+  // -- Dashboard tabs (Site Kit-style) -------------------------------------
+  $('.wpab-sk-tab').on('click', function () {
+    var tab = $(this).data('tab');
+    $('.wpab-sk-tab').removeClass('is-active');
+    $(this).addClass('is-active');
+    $('.wpab-sk-panel').each(function () {
+      var panel = $(this).data('panel');
+      $(this).toggleClass('is-hidden', tab !== 'overview' && panel !== tab);
+    });
+  });
 });
