@@ -1,10 +1,10 @@
 === WP Auto-Blogger ===
-Contributors: wp-auto-blogger
+Contributors: AWEFound
 Tags: seo, ai, blogging, yoast, indexing, scheduler
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 8.0
-Stable tag: 2.2.0
+Stable tag: 2.2.1
 License: GPLv2 or later
 
 Paste rough notes, optimise them with Claude / GPT-4o for SEO and AI search, then publish, schedule or save as a draft — with Yoast meta and automatic indexing.
@@ -42,6 +42,9 @@ Yes. A scheduled post is saved with status `future`. Indexing is skipped until W
 In the `wpab_settings` WordPress option, editable only by administrators. They are never displayed in full after saving (password fields) and are never sent anywhere except to the AI provider you selected.
 
 == Changelog ==
+
+= 2.2.1 =
+* Plugin author is now "Orohu Edwin Agi" (with a link to github.com/AWEFound) — shown as "By Orohu Edwin Agi" on the Plugins page and in the version-details popup.
 
 = 2.2.0 =
 * Dashboard redesigned in Google Site Kit style: light page, rounded white cards, Key metrics / Content / Indexing / Connections tabs, hero banner, six key-metric cards (published, scheduled, drafts, average SEO score, indexing success, services connected), responsive down to mobile. No invented data — every number is a real plugin count.

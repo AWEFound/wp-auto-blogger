@@ -3,10 +3,11 @@
  * Plugin Name: WP Auto-Blogger
  * Plugin URI: https://example.com/wp-auto-blogger
  * Description: Dashboard for AI SEO blogging — paste rough notes, optimise with Claude / GPT-4o, publish, schedule or draft with Yoast meta, SEO scoring, media alt-text tools, analytics, and Google + IndexNow indexing, all connected and tested from the dashboard.
- * Version: 2.2.0
+ * Version: 2.2.1
  * Requires at least: 6.0
  * Requires PHP: 8.0
- * Author: WP Auto-Blogger
+ * Author: Orohu Edwin Agi
+ * Author URI: https://github.com/AWEFound
  * License: GPLv2 or later
  * Text Domain: wp-auto-blogger
  *
@@ -20,7 +21,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('WPAB_VERSION', '2.2.0');
+define('WPAB_VERSION', '2.2.1');
 define('WPAB_PATH', plugin_dir_path(__FILE__));
 define('WPAB_URL', plugin_dir_url(__FILE__));
 

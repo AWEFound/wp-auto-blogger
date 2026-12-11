@@ -149,7 +149,7 @@ class WPAB_Updater {
             'name' => 'WP Auto-Blogger',
             'slug' => 'wp-auto-blogger',
             'version' => $release['version'],
-            'author' => 'WP Auto-Blogger',
+            'author' => 'Orohu Edwin Agi',
             'homepage' => $release['url'],
             'download_link' => $release['package'],
             'requires' => '6.0',
