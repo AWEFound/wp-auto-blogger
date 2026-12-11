@@ -1,0 +1,39 @@
+# Build + publish a plugin release whenever you push a version tag.
+#
+# How to ship an update (the whole "Update Now" flow):
+#   1. Bump the version in wordpress-plugin/wp-auto-blogger/wp-auto-blogger.php
+#      AND in wordpress-plugin/wp-auto-blogger/readme.txt (Stable tag).
+#   2. Commit and push, then tag it:
+#        git tag v2.1.0
+#        git push origin v2.1.0
+#   3. This workflow zips the plugin and creates a GitHub Release with
+#      wp-auto-blogger.zip attached.
+#   4. Any WordPress site with the plugin installed and the repo set
+#      under Auto-Blogger → Connections → Updates will show
+#      "Update Now" on its Plugins page (checked every 12 hours, or
+#      immediately via "Check for updates now").
+name: Release plugin
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build plugin zip
+        run: |
+          cd wordpress-plugin
+          zip -r wp-auto-blogger.zip wp-auto-blogger
+          ls -lh wp-auto-blogger.zip
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: wordpress-plugin/wp-auto-blogger.zip
+          generate_release_notes: true
