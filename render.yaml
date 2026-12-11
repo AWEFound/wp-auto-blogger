@@ -1,0 +1,22 @@
+# Render.com blueprint — deploys the Streamlit app as a web service.
+# In Render: New > Blueprint, point it at your repo. Then set the
+# env vars below in the Render dashboard (never commit real keys).
+services:
+  - type: web
+    name: wp-auto-blogger
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run app.py --server.port=$PORT --server.address=0.0.0.0
+    envVars:
+      - key: WP_SITE_URL
+        sync: false
+      - key: WP_USERNAME
+        sync: false
+      - key: WP_APP_PASSWORD
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: INDEXNOW_KEY
+        sync: false
